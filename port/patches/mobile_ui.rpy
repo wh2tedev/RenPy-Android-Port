@@ -74,17 +74,31 @@ screen front_page():
 
                 null height 6
 
+                hbox:
+                    spacing 6
+                    for name in ["script.rpy", "options.rpy", "gui.rpy", "screens.rpy"]:
+                        if p.exists("game/" + name):
+                            textbutton name:
+                                style "m_btn"
+                                text_style "m_btn_text"
+                                xfill False
+                                ysize 54
+                                padding (10, 6)
+                                text_size 19
+                                alt "Edit " + name
+                                action Function(_ms_view_file, _ms_os.path.join(p.path, "game", name))
+
                 grid 2 4:
                     spacing 10
                     for label, act in [
-                            (_("Edit script.rpy"), Function(_ms_view_file, _ms_os.path.join(p.path, "game", "script.rpy"))),
                             (_("Navigate Script"), Jump("navigation")),
                             (_("Check Script (Lint)"), Call("lint")),
                             (_("Change/Update GUI"), Jump("change_gui" if p.exists("game/gui.rpy") else "choose_theme")),
                             (_("Force Recompile"), Jump("force_recompile")),
                             (_("Delete Persistent"), Jump("rmpersistent")),
                             (_("Generate Translations"), Jump("translate")),
-                            (_("Extract Dialogue"), Jump("extract_dialogue"))]:
+                            (_("Extract Dialogue"), Jump("extract_dialogue")),
+                            (_("All script files"), editor.EditAll())]:
                         textbutton label:
                             style "m_btn"
                             text_style "m_btn_text"
