@@ -446,6 +446,13 @@ def patch_engine_and_rapt():
         'android:hardwareAccelerated="true"\n      android:requestLegacyExternalStorage="true">',
     )
 
+    # --- ancho variable en todas las pantallas del launcher ---
+    game = os.path.join(SDK, "launcher", "game")
+    patch(os.path.join(game, "options.rpy"), "config.screen_width = 800", "config.screen_width = MS_W")
+    style = os.path.join(game, "style.rpy")
+    patch_all(style, "xsize=800", "xsize=MS_W")
+    patch_all(style, "xsize=794", "xsize=MS_W - 6")
+
     # --- 7. launcher: Launch Project runs projects on-device ---
     front_page = os.path.join(SDK, "launcher", "game", "front_page.rpy")
     patch_all(
@@ -519,6 +526,10 @@ def prepare_launcher_project():
     shutil.copy(
         os.path.join(os.path.dirname(os.path.abspath(__file__)), "patches", "mobile_support.rpy"),
         os.path.join(STAGING, "game", "zz_mobile_support.rpy"),
+    )
+    shutil.copy(
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "patches", "mobile_ui.rpy"),
+        os.path.join(STAGING, "game", "zz_mobile_ui.rpy"),
     )
     # Bundle the GUI template fonts (gui7 copies fonts relative to the
     # launcher's game directory).

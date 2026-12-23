@@ -513,8 +513,12 @@ init 1 python:
 
     def _ms_save_file(fn, text):
         try:
-            with open(fn, "wb") as f:
+            tmp = fn + ".tmp"
+            with open(tmp, "wb") as f:
                 f.write(text.encode("utf-8"))
+                f.flush()
+                _ms_os.fsync(f.fileno())
+            _ms_os.replace(tmp, fn)
             renpy.notify(__("Saved %s") % _ms_os.path.basename(fn))
             return True
         except Exception as e:
@@ -1014,6 +1018,8 @@ screen ms_code_editor(ed):
 
                     textbutton _("Save") action Function(ed.save) text_size 24 text_color ("#a6e3a1" if ed.dirty else "#6c7086") text_hover_color "#ffffff"
                     textbutton _("Close") action Function(ed.request_close) text_size 24 text_color "#f9e2af" text_hover_color "#ffffff"
+                    if not ed.dirty and _ms_can_open_in_app(ed.fn):
+                        textbutton _("Open in editor app") action [ Function(_ms_open_in_app, ed.fn), Return(True) ] text_size 24 text_color "#8cc8ff"
 
                 if ed.confirm:
                     hbox:
